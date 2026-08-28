@@ -27,6 +27,7 @@ const fsGet = (method: string): FsSyncMethod | undefined => {
 const fsPromisesGet = (method: string): FsAsyncMethod | undefined => {
   if (method === 'readFile') return fsPromises.readFile as FsAsyncMethod;
   if (method === 'writeFile') return fsPromises.writeFile as FsAsyncMethod;
+  if (method === 'appendFile') return fsPromises.appendFile as FsAsyncMethod;
   if (method === 'mkdir') return fsPromises.mkdir as FsAsyncMethod;
   if (method === 'unlink') return fsPromises.unlink as FsAsyncMethod;
   if (method === 'stat') return fsPromises.stat as FsAsyncMethod;
