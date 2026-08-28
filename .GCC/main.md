@@ -1,0 +1,40 @@
+# Current Project Context — HIVE-MIND-TUI
+
+## 🏆 Major Milestones (Archived Epics)
+
+- [2026-08-28] Extraction and Decoupling of Standalone HIVE-MIND-TUI Terminal User Interface
+
+## 🎯 Objective
+
+Standalone, highly responsive interactive terminal user interface (TUI) for the HIVE-MIND autonomous multi-agent daemon. Built on React 19, Ink 6, and TypeScript with zero runtime coupling to backend daemons. Connects securely via local WebSocket client using `tui-connection.json`.
+
+## 🧠 Decisions Made
+
+- [2026-08-28] Standalone Repository Extraction
+  - **Context**: The terminal interface was embedded inside the core HIVE-MIND repository, bloating core daemon dependencies with Ink/React.
+  - **Discarded Options**: Monorepo subpackage (retained package linkage and build coupling), HTTP REST polling (inferior UX compared to real-time streaming WebSocket).
+  - **Rationale**: Standalone repository allows independent deployment, faster build cycles, and zero dependency footprint on the headless daemon.
+
+- [2026-08-28] Multi-Path Connection Discovery
+  - **Context**: TUI must dynamically discover `tui-connection.json` whether running co-located, via environment variables, or across sibling workspaces.
+  - **Discarded Options**: Hardcoded file path `process.cwd()/tui-connection.json` only.
+  - **Rationale**: Checking `HIVE_CONNECTION_PATH`, `HIVE_MIND_DIR`, sibling `../HIVE-MIND/tui-connection.json`, and local cwd ensures resilient startup in all environments.
+
+- [2026-08-28] Decoupled Static Multi-Family Provider Catalogue
+  - **Context**: TUI model dialog and status displays needed model and provider information without loading heavy backend LLM routers.
+  - **Discarded Options**: Dynamic backend RPC for static listings, stub mocks.
+  - **Rationale**: A rich static catalogue with local env key inspection (`GOOGLE_AI_KEY`, `ANTHROPIC_API_KEY`, etc.) and real-time server synchronization provides instantaneous offline UI and reactive online updates.
+
+## 🌿 Active Branches / Plans
+
+- `standalone-tui-baseline` : Complete standalone operational baseline and test verification.
+
+## 📈 Current Status
+
+- ✅ Done: Git repository initialization, 372 file migration, standalone `safeFs` and error handlers, decoupled provider status, multi-path discovery, docs migration.
+- 🔄 In progress: Static analysis and unit test validation.
+- ⏳ Pending: End-to-end WebSocket integration with running HIVE-MIND daemon.
+
+## 👉 Next Session Direction
+
+Verify `npm install`, `tsc --noEmit`, and `eslint src/` pass with zero errors.
