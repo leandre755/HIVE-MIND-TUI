@@ -47,7 +47,7 @@ function mergeRecursively(
   source: MergeableObject,
   getMergeStrategyForPath: (path: string[]) => MergeStrategy | undefined,
   keyPath: string[] = [],
-) {
+): MergeableObject {
   const targetMap = new Map<string, Mergeable>(Object.entries(target));
   const sourceMap = new Map<string, Mergeable>(Object.entries(source));
 
@@ -74,11 +74,9 @@ function mergeRecursively(
     }
 
     if (isPlainObject(objValue) && isPlainObject(srcValue)) {
-      mergeRecursively(objValue, srcValue, getMergeStrategyForPath, nextPath);
+      targetMap.set(key, mergeRecursively(objValue, srcValue, getMergeStrategyForPath, nextPath));
     } else if (isPlainObject(srcValue)) {
-      const nextTarget: MergeableObject = {};
-      targetMap.set(key, nextTarget);
-      mergeRecursively(nextTarget, srcValue, getMergeStrategyForPath, nextPath);
+      targetMap.set(key, mergeRecursively({}, srcValue, getMergeStrategyForPath, nextPath));
     } else {
       targetMap.set(key, srcValue);
     }
@@ -90,11 +88,11 @@ export function customDeepMerge(
   getMergeStrategyForPath: (path: string[]) => MergeStrategy | undefined,
   ...sources: MergeableObject[]
 ): MergeableObject {
-  const result: MergeableObject = {};
+  let result: MergeableObject = {};
 
   for (const source of sources) {
     if (source) {
-      mergeRecursively(result, source, getMergeStrategyForPath);
+      result = mergeRecursively(result, source, getMergeStrategyForPath);
     }
   }
 

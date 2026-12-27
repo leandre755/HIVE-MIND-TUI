@@ -393,6 +393,35 @@ const hiveSchema: Record<string, SettingDefinition> = {
       fileName: 'hive.md',
     },
   },
+  hooksConfig: {
+    type: 'object',
+    description: 'Hooks settings',
+    properties: {
+      notifications: {
+        type: 'boolean',
+        description: 'Show the hooks that are running',
+        default: true,
+      },
+    },
+    default: {
+      notifications: true,
+    },
+  },
+  ide: {
+    type: 'object',
+    description: 'IDE integration settings',
+    properties: {
+      hasSeenNudge: {
+        type: 'boolean',
+        description: 'Whether the IDE integration prompt was already answered',
+        default: false,
+        showInDialog: false,
+      },
+    },
+    default: {
+      hasSeenNudge: false,
+    },
+  },
 };
 
 export function getSettingsSchema(): Record<string, SettingDefinition> {

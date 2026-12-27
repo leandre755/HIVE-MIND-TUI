@@ -698,7 +698,8 @@ function _doLoadSettings(workspaceDir: string): LoadedSettings {
     filePath: string,
   ): { settings: Settings; rawSettings: Settings; rawJson?: string } => {
     try {
-      if (safeExistsSync(filePath)) {
+      // An empty path means "no file": resolved, it would point at the current directory.
+      if (filePath && safeExistsSync(filePath)) {
         const content = safeReadFileSync(filePath);
         const rawSettings: unknown = JSON.parse(stripJsonComments(content));
 
