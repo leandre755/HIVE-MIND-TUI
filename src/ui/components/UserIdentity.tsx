@@ -15,7 +15,7 @@ interface UserIdentityProps {
 
 export const UserIdentity: React.FC<UserIdentityProps> = () => {
   const ownerName = useMemo(() => {
-    return process.env.HIVE_ADMIN_USER || process.env.USER || 'Mathieu';
+    return process.env.HIVE_ADMIN_USER || process.env.USER || process.env.USERNAME || 'Mathieu';
   }, []);
 
   return (
