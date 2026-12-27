@@ -8,12 +8,12 @@
     "hive-tui": "./src/index.tsx"
   },
   "scripts": {
-    "start": "NODE_NO_WARNINGS=1 tsx src/index.tsx",
-    "dev": "NODE_NO_WARNINGS=1 tsx --watch src/index.tsx",
+    "start": "tsx --no-warnings src/index.tsx",
+    "dev": "tsx --no-warnings --watch src/index.tsx",
     "build": "tsc --noEmit",
-    "lint": "eslint src/ --ext .js,.jsx,.ts,.tsx",
-    "lint:fix": "eslint src/ --ext .js,.jsx,.ts,.tsx --fix",
-    "test": "NODE_OPTIONS='--experimental-vm-modules --no-warnings' jest --forceExit",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "test": "node --experimental-vm-modules --no-warnings node_modules/jest/bin/jest.js --forceExit",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json,md}\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\""
   },
