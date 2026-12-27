@@ -1,14 +1,15 @@
-import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { WebSocketServer, WebSocket } from 'ws';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
 import {
   safeMkdtempSync,
   safeMkdirSync,
   safeWriteFileSync,
   safeRemoveDirectorySync,
+  safeUnlinkSync,
 } from '../utils/safeFs.js';
-import { HiveCoreConnection } from '../core/connection.js';
+import { HiveCoreConnection, listConnectionPathCandidates } from '../core/connection.js';
 import { ToolConfirmationOutcome, type AgentEvent } from '../ui/contexts/UIStateContext.js';
 
 describe('HiveCoreConnection — Adversarial Challenge Suite', () => {
@@ -18,10 +19,13 @@ describe('HiveCoreConnection — Adversarial Challenge Suite', () => {
   beforeEach(() => {
     tempDir = safeMkdtempSync(join(tmpdir(), 'hive-challenge-'));
     originalEnv = { ...process.env };
+    // Un Core lancé sur ce poste ne doit pas fournir son vrai fichier de connexion aux tests.
+    process.env.HIVE_HOME_DIR = join(tempDir, 'empty-home');
   });
 
   afterEach(() => {
     process.env = originalEnv;
+    jest.restoreAllMocks();
     try {
       safeRemoveDirectorySync(tempDir);
     } catch {
@@ -81,41 +85,47 @@ describe('HiveCoreConnection — Adversarial Challenge Suite', () => {
       expect((connection as unknown as { port: number }).port).toBe(6102);
     });
 
-    it('Scenario C: resolves fallback to ../HIVE-MIND/tui-connection.json when env vars unset', () => {
-      delete process.env.HIVE_CONNECTION_PATH;
-      delete process.env.HIVE_MIND_DIR;
-
-      const expectedSiblingPath = join(process.cwd(), '..', 'HIVE-MIND', 'tui-connection.json');
-      const connection = new HiveCoreConnection();
-      const resolved = (
-        connection as unknown as { resolveConnectionPath: () => string | null }
-      ).resolveConnectionPath();
-
-      const candidates = [
-        process.env.HIVE_CONNECTION_PATH,
-        process.env.HIVE_MIND_DIR ? join(process.env.HIVE_MIND_DIR, 'tui-connection.json') : null,
-        expectedSiblingPath,
-        join(process.cwd(), 'tui-connection.json'),
+    it('Scenario C: tries every location in the documented order', () => {
+      const connectionFile = 'tui-connection.json';
+      const cwd = join(tempDir, 'HIVE-MIND-TUI');
+      jest.spyOn(process, 'cwd').mockReturnValue(cwd);
+      process.env.HIVE_CONNECTION_PATH = join(tempDir, 'explicit.json');
+      process.env.HIVE_HOME_DIR = join(tempDir, 'home');
+      process.env.HIVE_MIND_DIR = join(tempDir, 'hive-dir');
+      const expectedOrder = [
+        join(tempDir, 'explicit.json'),
+        join(tempDir, 'home', 'config', connectionFile),
+        join(tempDir, 'hive-dir', connectionFile),
+        join(tempDir, 'HIVE-MIND', connectionFile),
+        join(cwd, connectionFile),
       ];
-      expect(candidates[2]).toBe(expectedSiblingPath);
-      if (resolved) {
-        expect(typeof resolved).toBe('string');
+      for (const path of expectedOrder) {
+        safeMkdirSync(dirname(path), { recursive: true });
+        safeWriteFileSync(path, JSON.stringify({ port: 6103, token: 'order-token' }), 'utf-8');
       }
+
+      const connection = new HiveCoreConnection() as unknown as {
+        resolveConnectionPath: () => string | null;
+      };
+      for (const path of expectedOrder) {
+        expect(connection.resolveConnectionPath()).toBe(path);
+        safeUnlinkSync(path);
+      }
+      expect(connection.resolveConnectionPath()).toBeNull();
     });
 
-    it('Scenario D: resolves local fallback ./tui-connection.json', () => {
-      delete process.env.HIVE_CONNECTION_PATH;
-      delete process.env.HIVE_MIND_DIR;
+    it.each([undefined, '', '   '])(
+      'Scenario D: looks in ~/.hivemind/config when HIVE_HOME_DIR is %j',
+      (homeDir) => {
+        delete process.env.HIVE_CONNECTION_PATH;
+        delete process.env.HIVE_HOME_DIR;
+        if (homeDir !== undefined) process.env.HIVE_HOME_DIR = homeDir;
 
-      const connection = new HiveCoreConnection();
-      const resolved = (
-        connection as unknown as { resolveConnectionPath: () => string | null }
-      ).resolveConnectionPath();
-
-      if (resolved) {
-        expect(typeof resolved).toBe('string');
-      }
-    });
+        expect(listConnectionPathCandidates()[0]).toBe(
+          join(homedir(), '.hivemind', 'config', 'tui-connection.json'),
+        );
+      },
+    );
 
     it('Resolution Priority: HIVE_CONNECTION_PATH takes precedence over HIVE_MIND_DIR', () => {
       const customPath = join(tempDir, 'override.json');

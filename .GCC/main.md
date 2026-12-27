@@ -20,6 +20,11 @@ Standalone, highly responsive interactive terminal user interface (TUI) for the 
   - **Discarded Options**: Hardcoded file path `process.cwd()/tui-connection.json` only.
   - **Rationale**: Checking `HIVE_CONNECTION_PATH`, `HIVE_MIND_DIR`, sibling `../HIVE-MIND/tui-connection.json`, and local cwd ensures resilient startup in all environments.
 
+- [2026-12-27] Look Up the Connection File in the HIVE-MIND Home
+  - **Context**: The core no longer writes `tui-connection.json` in its repository but in `<home>/config`, where `<home>` is `HIVE_HOME_DIR` or `~/.hivemind`.
+  - **Discarded Options**: Requiring `HIVE_CONNECTION_PATH` on both sides (manual setup), dropping the older locations (breaks older core versions).
+  - **Rationale**: `<home>/config` is checked right after `HIVE_CONNECTION_PATH`, so a stale file left in an old checkout cannot win over the current one.
+
 - [2026-08-28] Decoupled Static Multi-Family Provider Catalogue
   - **Context**: TUI model dialog and status displays needed model and provider information without loading heavy backend LLM routers.
   - **Discarded Options**: Dynamic backend RPC for static listings, stub mocks.

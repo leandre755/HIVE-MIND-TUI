@@ -6,6 +6,7 @@
  */
 
 import { safeReadFileSync, safeExistsSync } from '../utils/safeFs.js';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { hiveConfig } from '../config/hiveConfig.js';
@@ -25,6 +26,30 @@ export interface ActiveServiceInfo {
   service: string;
   action: string;
   timestamp: number;
+}
+
+/** Dossier personnel de HIVE-MIND : HIVE_HOME_DIR, sinon ~/.hivemind (même règle que le Core). */
+function resolveHiveHome(): string {
+  return process.env.HIVE_HOME_DIR?.trim() || join(homedir(), '.hivemind');
+}
+
+/**
+ * Emplacements possibles de tui-connection.json, du plus prioritaire au moins prioritaire :
+ * 1. HIVE_CONNECTION_PATH (variable d'environnement explicite)
+ * 2. <home>/config/tui-connection.json, où <home> vaut HIVE_HOME_DIR ou ~/.hivemind
+ * 3. HIVE_MIND_DIR/tui-connection.json (anciennes versions de HIVE-MIND, comme les suivants)
+ * 4. ../HIVE-MIND/tui-connection.json (dépôt frère)
+ * 5. ./tui-connection.json (répertoire courant)
+ */
+export function listConnectionPathCandidates(): string[] {
+  const candidates = [
+    process.env.HIVE_CONNECTION_PATH,
+    join(resolveHiveHome(), 'config', 'tui-connection.json'),
+    process.env.HIVE_MIND_DIR && join(process.env.HIVE_MIND_DIR, 'tui-connection.json'),
+    join(process.cwd(), '..', 'HIVE-MIND', 'tui-connection.json'),
+    join(process.cwd(), 'tui-connection.json'),
+  ];
+  return candidates.filter((candidate): candidate is string => Boolean(candidate));
 }
 
 export class HiveCoreConnection implements AgentProtocol {
@@ -76,27 +101,9 @@ export class HiveCoreConnection implements AgentProtocol {
     }
   }
 
-  /**
-   * Résout le chemin vers tui-connection.json selon plusieurs stratégies de découverte :
-   * 1. HIVE_CONNECTION_PATH (variable d'environnement explicite)
-   * 2. HIVE_MIND_DIR/tui-connection.json
-   * 3. ../HIVE-MIND/tui-connection.json (dépôt frère)
-   * 4. ./tui-connection.json (répertoire courant)
-   */
+  /** Premier emplacement de tui-connection.json qui existe, ou null. */
   private resolveConnectionPath(): string | null {
-    const candidates: (string | null | undefined)[] = [
-      process.env.HIVE_CONNECTION_PATH,
-      process.env.HIVE_MIND_DIR ? join(process.env.HIVE_MIND_DIR, 'tui-connection.json') : null,
-      join(process.cwd(), '..', 'HIVE-MIND', 'tui-connection.json'),
-      join(process.cwd(), 'tui-connection.json'),
-    ];
-
-    for (const candidate of candidates) {
-      if (candidate && safeExistsSync(candidate)) {
-        return candidate;
-      }
-    }
-    return null;
+    return listConnectionPathCandidates().find((candidate) => safeExistsSync(candidate)) ?? null;
   }
 
   /**

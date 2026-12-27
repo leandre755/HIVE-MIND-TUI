@@ -37,9 +37,12 @@ npm run dev
 ### WebSocket Connection Protocol
 The TUI client (`HiveCoreConnection`) discovers and loads `tui-connection.json` using the following search order:
 1. `process.env.HIVE_CONNECTION_PATH` (explicit path)
-2. `process.env.HIVE_MIND_DIR/tui-connection.json`
-3. `../HIVE-MIND/tui-connection.json` (sibling repository)
-4. `./tui-connection.json` (current working directory)
+2. `<home>/config/tui-connection.json`, where `<home>` is `process.env.HIVE_HOME_DIR` or `~/.hivemind` (where the HIVE-MIND core writes it)
+3. `process.env.HIVE_MIND_DIR/tui-connection.json` (older HIVE-MIND versions, like the two below)
+4. `../HIVE-MIND/tui-connection.json` (sibling repository)
+5. `./tui-connection.json` (current working directory)
+
+If you set `HIVE_HOME_DIR` or `HIVE_CONNECTION_PATH` for the core, set the same value for the TUI.
 
 The file contains:
 ```json
