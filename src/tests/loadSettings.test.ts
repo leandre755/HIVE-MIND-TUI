@@ -22,4 +22,11 @@ describe('loadSettings', () => {
     expect(settings.system.settings).toEqual({});
     expect(settings.merged.general.debugKeystrokeLogging).toBe(false);
   });
+
+  it('has defaults for the sections read by the main screen', () => {
+    const { merged } = loadSettings(workspace);
+
+    expect(merged.hooksConfig.notifications).toBe(true);
+    expect(merged.ide.hasSeenNudge).toBe(false);
+  });
 });
