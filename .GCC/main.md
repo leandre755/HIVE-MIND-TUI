@@ -25,6 +25,11 @@ Standalone, highly responsive interactive terminal user interface (TUI) for the 
   - **Discarded Options**: Requiring `HIVE_CONNECTION_PATH` on both sides (manual setup), dropping the older locations (breaks older core versions).
   - **Rationale**: `<home>/config` is checked right after `HIVE_CONNECTION_PATH`, so a stale file left in an old checkout cannot win over the current one.
 
+- [2026-12-29] One Home Folder, `<home>`, for the TUI and the Core
+  - **Context**: Half of the TUI wrote to `~/.hivemind`, the other half to `~/.hive-mind`.
+  - **Discarded Options**: Renaming the folder only (the TUI would have loaded the secrets of the core from `~/.hivemind/.env`), leaving the old files behind (lost shell history and key bindings).
+  - **Rationale**: `src/config/hiveHome.ts` is the only place that knows the folder. It moves the old files once, without replacing any.
+
 - [2026-08-28] Decoupled Static Multi-Family Provider Catalogue
   - **Context**: TUI model dialog and status displays needed model and provider information without loading heavy backend LLM routers.
   - **Discarded Options**: Dynamic backend RPC for static listings, stub mocks.

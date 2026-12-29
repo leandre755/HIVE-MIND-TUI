@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import * as path from 'node:path';
+import { resolveHiveHome } from '../../config/hiveHome.js';
 import { safeMkdir } from '../../utils/safeFs.js';
 
 export class Storage {
@@ -23,7 +24,7 @@ export class Storage {
 
   getProjectTempDir(): string {
     const hash = createHash('sha256').update(this.targetDir).digest('hex').substring(0, 12);
-    return path.join(homedir(), '.hive-mind', 'temp', hash);
+    return path.join(resolveHiveHome(), 'temp', hash);
   }
 
   getProjectTempLogsDir(): string {
@@ -43,7 +44,7 @@ export class Storage {
   }
 
   static getUserKeybindingsPath(): string {
-    return path.join(homedir(), '.hive-mind', 'keybindings.json');
+    return path.join(resolveHiveHome(), 'keybindings.json');
   }
 
   get(key: string): unknown {

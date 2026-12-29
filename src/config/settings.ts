@@ -1,10 +1,16 @@
-import { safeExistsSync, safeReadFileSync, safeMkdirSync } from '../utils/safeFs.js';
+import {
+  safeExistsSync,
+  safeReadFileSync,
+  safeMkdirSync,
+  safeStatSync,
+} from '../utils/safeFs.js';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
 import process from 'node:process';
 import { getErrorMessage } from '../utils/errors.js';
 import { homedir } from 'os';
 import { CoreEvent, coreEvents } from '../utils/coreEvents.js';
+import { HIVE_DIR, resolveHiveHome } from './hiveHome.js';
 
 const storage = {
   isWorkspaceHomeDir: () => false,
@@ -13,8 +19,6 @@ const storage = {
 export class FatalConfigError extends Error {
   exitCode = 1;
 }
-
-export const HIVE_DIR = '.hive-mind';
 
 export function getFsErrorMessage(err: unknown): string {
   if (!err) return 'Unknown FS error';
@@ -110,7 +114,7 @@ export function getMergeStrategyForPath(settingsPath: string[]): MergeStrategy |
   return current?.mergeStrategy;
 }
 
-export const USER_SETTINGS_PATH = path.join(homedir(), '.hivemind', 'settings.json');
+export const USER_SETTINGS_PATH = path.join(resolveHiveHome(), 'settings.json');
 export const USER_SETTINGS_DIR = path.dirname(USER_SETTINGS_PATH);
 export const DEFAULT_EXCLUDED_ENV_VARS = [
   'DEBUG',
@@ -538,14 +542,17 @@ export class LoadedSettings {
   }
 }
 
-function checkHomeEnvFallback(isTrusted: boolean): string | null {
-  // check .env under home as fallback, again preferring project-specific .env
-  if (isTrusted) {
-    const homeHiveEnvPath = path.join(homedir(), HIVE_DIR, '.env');
-    if (safeExistsSync(homeHiveEnvPath)) {
-      return homeHiveEnvPath;
-    }
-  }
+/** The .env of the HIVE-MIND home holds the secrets of the core: the TUI never needs them. */
+function isCoreEnvFile(envPath: string): boolean {
+  const coreEnvPath = path.join(resolveHiveHome(), '.env');
+  if (!safeExistsSync(envPath) || !safeExistsSync(coreEnvPath)) return false;
+  // Same file, however its path is written: letter case, symbolic link.
+  const file = safeStatSync(envPath);
+  const coreFile = safeStatSync(coreEnvPath);
+  return file.dev === coreFile.dev && file.ino === coreFile.ino;
+}
+
+function checkHomeEnvFallback(): string | null {
   const homeEnvPath = path.join(homedir(), '.env');
   if (safeExistsSync(homeEnvPath)) {
     return homeEnvPath;
@@ -560,19 +567,19 @@ function findEnvFile(startDir: string, isTrusted: boolean, ignoreLocalEnv: boole
     // prefer project-specific .env under HIVE_DIR
     if (isTrusted) {
       const hiveEnvPath = path.join(currentDir, HIVE_DIR, '.env');
-      if (safeExistsSync(hiveEnvPath)) {
+      if (!isCoreEnvFile(hiveEnvPath) && safeExistsSync(hiveEnvPath)) {
         return hiveEnvPath;
       }
     }
     const envPath = path.join(currentDir, '.env');
-    if (safeExistsSync(envPath)) {
+    if (!isCoreEnvFile(envPath) && safeExistsSync(envPath)) {
       if (!ignoreLocalEnv || currentDir === homedir()) {
         return envPath;
       }
     }
     const parentDir = path.dirname(currentDir);
     if (parentDir === currentDir || !parentDir) {
-      return checkHomeEnvFallback(isTrusted);
+      return checkHomeEnvFallback();
     }
     currentDir = parentDir;
   }
@@ -692,7 +699,7 @@ function _doLoadSettings(workspaceDir: string): LoadedSettings {
   const systemSettingsPath = '';
   const systemDefaultsPath = '';
 
-  const workspaceSettingsPath = path.join(workspaceDir, '.hivemind', 'settings.json');
+  const workspaceSettingsPath = path.join(workspaceDir, HIVE_DIR, 'settings.json');
 
   const load = (
     filePath: string,

@@ -10,6 +10,7 @@ import { DiffRenderer } from './DiffRenderer.js';
 import { RenderInline } from '../../utils/InlineMarkdownRenderer.js';
 import { debugLogger } from '../../../utils/errors.js';
 import { HiveConfig } from '../../../config/hiveConfig.js';
+import { HIVE_DIR } from '../../../config/hiveHome.js';
 import {
   ToolConfirmationOutcome,
   ApprovalMode,
@@ -983,7 +984,7 @@ export const ToolConfirmationMessage: React.FC<ToolConfirmationMessageProps> = (
         return (
           <Text color={titleColor} wrap="truncate">
             {item.label}{' '}
-            <Text color={theme.text.secondary}>~/.hive-mind/policies/auto-saved.toml</Text>
+            <Text color={theme.text.secondary}>~/{HIVE_DIR}/policies/auto-saved.toml</Text>
           </Text>
         );
       }

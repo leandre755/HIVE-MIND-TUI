@@ -9,14 +9,11 @@ import { useKeypress } from '../hooks/useKeypress.js';
 import { KeypressPriority } from '../contexts/KeypressContext.js';
 
 import { safeUnlink } from '../../utils/safeFs.js';
-import { homedir } from 'os';
-import { HIVE_DIR } from '../../config/settings.js';
+import { USER_SETTINGS_PATH } from '../../config/settings.js';
 
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-
-const settingsPath = path.join(homedir(), HIVE_DIR, 'settings.json');
 
 const screenReaderNudgeFilePath = path.join(tmpdir(), 'seen_screen_reader_nudge.json');
 
@@ -126,7 +123,7 @@ export const Notifications = () => {
     <>
       {showScreenReaderNudge && (
         <Text>
-          You are currently in screen reader-friendly view. To switch out, open {settingsPath} and
+          You are currently in screen reader-friendly view. To switch out, open {USER_SETTINGS_PATH} and
           remove the entry for {'"screenReader"'}. This will disappear on next run.
         </Text>
       )}
