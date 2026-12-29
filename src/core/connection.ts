@@ -6,10 +6,10 @@
  */
 
 import { safeReadFileSync, safeExistsSync } from '../utils/safeFs.js';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { hiveConfig } from '../config/hiveConfig.js';
+import { resolveHiveHome } from '../config/hiveHome.js';
 import { createWebSocketUrl } from '../ui/utils/urlSecurityUtils.js';
 import {
   ToolConfirmationOutcome,
@@ -26,11 +26,6 @@ export interface ActiveServiceInfo {
   service: string;
   action: string;
   timestamp: number;
-}
-
-/** Dossier personnel de HIVE-MIND : HIVE_HOME_DIR, sinon ~/.hivemind (même règle que le Core). */
-function resolveHiveHome(): string {
-  return process.env.HIVE_HOME_DIR?.trim() || join(homedir(), '.hivemind');
 }
 
 /**

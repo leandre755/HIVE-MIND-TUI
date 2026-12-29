@@ -61,6 +61,9 @@ Upon establishing a WebSocket connection to `ws://127.0.0.1:<port>`, the TUI aut
 }
 ```
 
+### Files of the TUI
+The TUI keeps its settings, key bindings, shell history and sessions in `<home>`, next to the files of the core. It never reads `<home>/.env`, which holds the secrets of the core. Files left in `~/.hive-mind` by older versions are moved to `<home>` at startup, except an old `.env`, which is no longer read.
+
 ### Decoupled Subsystems
 - **Provider Catalogue**: Standalone static multi-family catalog (`Google Gemini`, `Anthropic Claude`, `OpenAI GPT`, `Mistral`, `Groq`, `DeepSeek`, `Ollama`, etc.) with local environment variable detection (`GOOGLE_AI_KEY`, `ANTHROPIC_API_KEY`, etc.) and real-time server status synchronization.
 - **Safe Filesystem**: Integrated `safeFs` utility protecting all filesystem I/O operations against path traversal attacks.

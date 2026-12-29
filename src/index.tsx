@@ -16,6 +16,7 @@ import { AppContainer } from './ui/AppContainer.js';
 import { createHiveConfig } from './config/hiveConfig.js';
 import { hiveCoreConnection, ConnectionStatus } from './core/connection.js';
 import { shortAsciiLogo } from './ui/components/AsciiArt.js';
+import { moveLegacyHome } from './config/hiveHome.js';
 import { loadSettings } from './config/settings.js';
 import { SettingsContext } from './ui/contexts/SettingsContext.js';
 import { OverflowProvider } from './ui/contexts/OverflowContext.js';
@@ -24,6 +25,7 @@ import { TerminalProvider } from './ui/contexts/TerminalContext.js';
 import { VimModeProvider } from './ui/contexts/VimModeContext.js';
 import { KeypressProvider } from './ui/contexts/KeypressContext.js';
 
+moveLegacyHome();
 const config = createHiveConfig();
 const settings = loadSettings(process.cwd());
 

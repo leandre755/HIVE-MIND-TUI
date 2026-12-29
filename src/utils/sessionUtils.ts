@@ -6,7 +6,7 @@ import {
 import { checkExhaustive } from './errors.js';
 import { partListUnionToString } from '../ui/utils/formatters.js';
 import path from 'node:path';
-import { homedir } from 'node:os';
+import { resolveHiveHome } from '../config/hiveHome.js';
 import { stripUnsafeCharacters } from '../ui/utils/textUtils.js';
 import { safeReadFile, safeStat, safeReaddir } from './safeFs.js';
 
@@ -446,7 +446,7 @@ export class SessionSelector {
     ) {
       this.chatsDir = projectRootOrChatsDir;
     } else {
-      this.chatsDir = path.join(homedir(), '.hivemind', 'temp', 'chats');
+      this.chatsDir = path.join(resolveHiveHome(), 'temp', 'chats');
     }
   }
 

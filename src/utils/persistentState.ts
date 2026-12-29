@@ -1,6 +1,6 @@
 import { debugLogger } from './errors.js';
 import * as path from 'node:path';
-import { homedir } from 'node:os';
+import { resolveHiveHome } from '../config/hiveHome.js';
 import {
   safeExistsSync,
   safeReadFileSync,
@@ -26,7 +26,7 @@ export class PersistentState {
 
   private getPath(): string {
     if (!this.filePath) {
-      this.filePath = path.join(homedir(), '.hivemind', STATE_FILENAME);
+      this.filePath = path.join(resolveHiveHome(), STATE_FILENAME);
     }
     return this.filePath;
   }
